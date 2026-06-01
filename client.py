@@ -160,14 +160,17 @@ def parse_since(since: str) -> str:
         raise ValueError(f"Invalid --since value: {since!r}. Use e.g. '24h', '2d', '1w', or 'YYYY-MM-DD'")
 
 
-def _fetch_bugs_in_window(since_dt: str, until_dt: str = None, product: str = None, component: str = None, limit: int = 0) -> list[dict]:
-    params = [
-        ("f1", "delta_ts"), ("o1", "greaterthan"), ("v1", since_dt),
-        ("order", "changeddate DESC"),
-        ("api_key", _API_KEY),
-    ]
+def _fetch_bugs_in_window(since_dt: str, until_dt: str = None, product: str = None, component: str = None, commenter: str = None, limit: int = 0) -> list[dict]:
+    chart = 1
+    params = [("order", "changeddate DESC"), ("api_key", _API_KEY)]
+    params += [("f" + str(chart), "delta_ts"), ("o" + str(chart), "greaterthan"), ("v" + str(chart), since_dt)]
+    chart += 1
     if until_dt:
-        params += [("f2", "delta_ts"), ("o2", "lessthan"), ("v2", until_dt)]
+        params += [("f" + str(chart), "delta_ts"), ("o" + str(chart), "lessthan"), ("v" + str(chart), until_dt)]
+        chart += 1
+    if commenter:
+        params += [("f" + str(chart), "commenter"), ("o" + str(chart), "equals"), ("v" + str(chart), commenter)]
+        chart += 1
     if limit:
         params.append(("limit", limit))
     if product:
@@ -193,7 +196,7 @@ def get_activity(since_dt: str, product: str = None, component: str = None, limi
 
 
 def get_comments(since_dt: str, until_dt: str = None, author: str = None, product: str = None, component: str = None, limit: int = 0) -> list[dict]:
-    bugs = _fetch_bugs_in_window(since_dt, until_dt=until_dt, product=product, component=component, limit=limit)
+    bugs = _fetch_bugs_in_window(since_dt, until_dt=until_dt, product=product, component=component, commenter=author, limit=limit)
     results = []
     for bug in bugs:
         comments_raw = _get(f"/bug/{bug['id']}/comment")["bugs"][str(bug['id'])]["comments"]
