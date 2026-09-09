@@ -41,7 +41,7 @@ def render_thread(bug: dict) -> str:
     status_str = f"{_status_color(bug['status'])}{_c(_DIM, resolution)}"
 
     lines.append(_c(_BOLD, f"Bug {bug['id']}: {bug['summary']}"))
-    lines.append(_c(_DIM, "─" * 72))
+    lines.append(_c(_DIM, "-" * 72))
     lines.append(f"  Product   : {bug['product']} / {bug['component']}")
     lines.append(f"  Status    : {status_str}")
     lines.append(f"  Assigned  : {bug['assigned_to']}")
@@ -56,7 +56,7 @@ def render_thread(bug: dict) -> str:
             _c(_BOLD, _c(_CYAN, f"[{label}]"))
             + _c(_DIM, f"  {c['creator']}  {_fmt_time(c['creation_time'])}")
         )
-        lines.append(_c(_DIM, "─" * 72))
+        lines.append(_c(_DIM, "-" * 72))
         for para in c["text"].splitlines():
             wrapped = textwrap.fill(para, width=80) if para.strip() else ""
             lines.append(wrapped)
