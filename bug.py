@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import sys
 import click
 from client import get_thread, get_bug_summary, post_comment, search_bugs, update_bug, get_activity, get_comments, parse_since, resolve_me
@@ -25,16 +26,25 @@ def cli():
 @cli.command("show")
 @click.argument("bug_id", type=int)
 @click.option("--summary", is_flag=True, help="Print only the bug summary")
-def show_bug(bug_id, summary):
+@click.option("--format", "fmt", default="text", show_default=True,
+              type=click.Choice(["text", "json"], case_sensitive=False),
+              help="Output format")
+def show_bug(bug_id, summary, fmt):
     """Display a bug thread."""
     try:
         if summary:
-            click.echo(f"Bug {bug_id} - {get_bug_summary(bug_id)}")
-            return
-        thread = get_thread(bug_id)
+            thread = {"id": bug_id, "summary": get_bug_summary(bug_id)}
+        else:
+            thread = get_thread(bug_id)
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+    if fmt == "json":
+        click.echo(json.dumps(thread, indent=2))
+        return
+    if summary:
+        click.echo(f"Bug {bug_id} - {thread['summary']}")
+        return
     output = render_thread(thread)
     if sys.stdout.isatty():
         click.echo_via_pager(output)

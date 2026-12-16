@@ -42,6 +42,8 @@ python bug.py 12345
 
 Prints the bug summary, metadata, and all comments. Output is paged automatically when running in a terminal, and plain text when piped.
 
+Use `bug show 12345 --format json` for metadata and comments with their original text. Add `--summary` to return only `id` and `summary`.
+
 ### Post a comment
 
 ```bash
